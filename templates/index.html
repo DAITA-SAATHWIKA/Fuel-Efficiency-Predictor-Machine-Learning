@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fuel Efficiency Predictor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Fuel Efficiency Predictor (MPG)</h1>
+      <p class="subtitle">  </p>
+    </header>
+
+    <section class="card">
+      <form method="POST" action="{{ url_for('predict') }}">
+        <div class="row">
+          <label>Cylinders</label>
+          <input type="number" name="cylinders" step="1" required value="{{ input_vals.cylinders if input_vals else 4 }}">
+        </div>
+
+        <div class="row">
+          <label>Displacement</label>
+          <input type="number" name="displacement" step="0.1" required value="{{ input_vals.displacement if input_vals else 98 }}">
+        </div>
+
+        <div class="row">
+          <label>Horsepower</label>
+          <input type="number" name="horsepower" step="0.1" required value="{{ input_vals.horsepower if input_vals else 75 }}">
+        </div>
+
+        <div class="row">
+          <label>Weight (lbs)</label>
+          <input type="number" name="weight" step="0.1" required value="{{ input_vals.weight if input_vals else 2250 }}">
+        </div>
+
+        <div class="row">
+          <label>Acceleration</label>
+          <input type="number" name="acceleration" step="0.1" required value="{{ input_vals.acceleration if input_vals else 15 }}">
+        </div>
+
+        <div class="row">
+          <label>Model Year</label>
+          <input type="number" name="model_year" step="1" required value="{{ input_vals.model_year if input_vals else 78 }}">
+        </div>
+
+        <div class="row">
+          <label>Origin</label>
+          <select name="origin" required>
+            <option value="1" {% if input_vals and input_vals.origin==1 %}selected{% endif %}>1 — USA</option>
+            <option value="2" {% if input_vals and input_vals.origin==2 %}selected{% endif %}>2 — Europe</option>
+            <option value="3" {% if input_vals and input_vals.origin==3 %}selected{% endif %}>3 — Japan</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button type="submit">Predict MPG</button>
+        </div>
+      </form>
+
+      {% if result is not none %}
+      <div class="result">
+        <h2>Predicted Fuel Efficiency</h2>
+        <p class="mpg">{{ result }} <span>MPG</span></p>
+      </div>
+      {% endif %}
+
+      {% if stats %}
+      <div class="stats">
+        <p>Model trained on <strong>{{ stats.n_samples }}</strong> samples (MAE on holdout ≈ <strong>{{ '%.2f'|format(stats.mae) }}</strong> MPG)</p>
+      </div>
+      {% endif %}
+
+      {% if error %}
+      <div class="error">{{ error }}</div>
+      {% endif %}
+    </section>
+
+    <footer>
+      <small>  </small>
+    </footer>
+  </div>
+</body>
+</html>
